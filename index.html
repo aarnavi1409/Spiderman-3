@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>3D Spider Portfolio Character</title>
+
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  min-height: 100vh;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 50% 45%, #203e67, #10172c 55%, #070b16);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-family: Arial, sans-serif;
+}
+
+.scene {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  perspective: 1100px;
+}
+
+.glow {
+  position: absolute;
+  width: 320px;
+  height: 320px;
+  border-radius: 50%;
+  background: #3b82f655;
+  filter: blur(90px);
+}
+
+.character {
+  width: min(85vw, 430px);
+  position: relative;
+  z-index: 2;
+  cursor: pointer;
+  transform-style: preserve-3d;
+  animation: float 3s ease-in-out infinite;
+  transition: transform .2s ease;
+  -webkit-tap-highlight-color: transparent;
+  filter: drop-shadow(0 25px 25px #0008);
+}
+
+.character img {
+  width: 100%;
+  display: block;
+  object-fit: contain;
+  user-select: none;
+  pointer-events: none;
+}
+
+@keyframes float {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -18px; }
+}
+
+.character.jump {
+  animation: jump .7s ease;
+}
+
+@keyframes jump {
+  0% { translate: 0 0; rotate: 0deg; }
+  35% { translate: 0 -85px; rotate: -6deg; }
+  65% { translate: 0 -45px; rotate: 5deg; }
+  100% { translate: 0 0; rotate: 0deg; }
+}
+
+.spark {
+  position: fixed;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #bfdbfe;
+  box-shadow: 0 0 15px #60a5fa;
+  pointer-events: none;
+  animation: sparkle .8s forwards;
+}
+
+@keyframes sparkle {
+  to {
+    opacity: 0;
+    transform: translateY(-70px) scale(0);
+  }
+}
+
+.caption {
+  position: absolute;
+  bottom: 35px;
+  color: white;
+  font-size: 12px;
+  letter-spacing: 3px;
+  text-align: center;
+}
+
+@media (max-width: 600px) {
+  .character { width: 90vw; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .character { animation: none; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="scene" id="scene">
+
+  <div class="glow"></div>
+
+  <div class="character" id="character">
+    <img
+      id="spiderImage"
+      src="data:image/png;base64,PASTE_YOUR_IMAGE_BASE64_HERE"
+      alt="Spider-Man sticker">
+  </div>
+
+  <div class="caption">
+    YOUR FRIENDLY PORTFOLIO SIDEKICK
+  </div>
+
+</div>
+
+<script>
+const scene = document.getElementById("scene");
+const character = document.getElementById("character");
+
+// 3D MOUSE MOVEMENT
+scene.addEventListener("pointermove", (e) => {
+  if (e.pointerType === "touch") return;
+
+  const rect = scene.getBoundingClientRect();
+
+  const x = (e.clientX - rect.left) / rect.width - .5;
+  const y = (e.clientY - rect.top) / rect.height - .5;
+
+  character.style.transform =
+    `rotateX(${-y * 20}deg) rotateY(${x * 25}deg)`;
+});
+
+scene.addEventListener("pointerleave", () => {
+  character.style.transform =
+    "rotateX(0deg) rotateY(0deg)";
+});
+
+// CLICK / TAP TO JUMP
+function jump() {
+  character.classList.remove("jump");
+  void character.offsetWidth;
+  character.classList.add("jump");
+
+  createParticles();
+
+  setTimeout(() => {
+    character.classList.remove("jump");
+  }, 750);
+}
+
+character.addEventListener("click", jump);
+
+character.addEventListener("keydown", (e) => {
+  if (e.key === "Enter" || e.key === " ") {
+    e.preventDefault();
+    jump();
+  }
+});
+
+character.setAttribute("tabindex", "0");
+character.setAttribute("role", "button");
+
+// PARTICLES
+function createParticles() {
+  const rect = character.getBoundingClientRect();
+
+  for (let i = 0; i < 15; i++) {
+    const particle = document.createElement("div");
+    particle.className = "spark";
+
+    particle.style.left =
+      rect.left + Math.random() * rect.width + "px";
+
+    particle.style.top =
+      rect.top + Math.random() * rect.height + "px";
+
+    document.body.appendChild(particle);
+
+    particle.addEventListener("animationend", () => {
+      particle.remove();
+    }, { once: true });
+  }
+}
+
+// MOBILE TILT
+window.addEventListener("deviceorientation", (e) => {
+  if (e.gamma == null || e.beta == null) return;
+
+  const x = Math.max(-12, Math.min(12, e.gamma));
+  const y = Math.max(-12, Math.min(12, e.beta - 45));
+
+  character.style.transform =
+    `rotateY(${x}deg) rotateX(${-y}deg)`;
+});
+</script>
+
+</body>
+</html>
